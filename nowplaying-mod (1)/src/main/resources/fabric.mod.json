@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "nowplaying",
+	"version": "${version}",
+	"name": "Spotify Now Playing",
+	"description": "Shows what you are listening to on Spotify in an in-game overlay.",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": { "client": ["dev.nowplaying.client.NowPlayingClient"] },
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
