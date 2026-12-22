@@ -1,0 +1,31 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: Find the project and build it
+        run: |
+          echo "Files in this repository:"
+          find . -not -path './.git*' | head -60
+          dir=$(find . -type f -name gradlew -printf '%h\n' | head -n 1)
+          if [ -z "$dir" ]; then
+            zip=$(find . -type f -name '*.zip' | head -n 1)
+            if [ -n "$zip" ]; then
+              unzip -q "$zip" -d unzipped
+              dir=$(find unzipped -type f -name gradlew -printf '%h\n' | head -n 1)
+            fi
+          fi
+          if [ -z "$dir" ]; then echo "::error::gradlew is not in the repository"; exit 1; fi
+          cd "$dir"
+          if [ ! -d src ]; then echo "::error::the src folder is missing"; exit 1; fi
+          bash gradlew build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nowplaying-jar
+          path: '**/build/libs/*.jar'
